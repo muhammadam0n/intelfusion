@@ -3,7 +3,5 @@
   command = "npm ci && npm run build"
   publish = "dist"
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# SPA + /api proxy rules are generated into dist/_redirects by scripts/netlify-redirects.mjs
+# Set BACKEND_URL in Netlify (Site settings → Environment variables) to your FastAPI URL, no trailing slash.

@@ -2,7 +2,11 @@ import axios from "axios";
 
 export const TOKEN_KEY = "intelfusion_token";
 
-/** Empty in dev (Vite proxy). Set VITE_API_URL on Netlify to your deployed API origin, no trailing slash. */
+/**
+ * Dev: empty → Vite proxy to localhost:8000.
+ * Netlify: keep empty and set BACKEND_URL in Netlify so build writes _redirects to proxy /api → backend.
+ * Or set VITE_API_URL at build time to call the API directly (CORS must allow your site).
+ */
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 const api = axios.create({
