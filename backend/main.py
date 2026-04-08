@@ -254,8 +254,15 @@ async def upload_image_only(
 
 
 @app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok", "service": "intelfusion"}
+async def health() -> JSONResponse:
+    try:
+        await db.check_database()
+    except Exception as e:
+        return JSONResponse(
+            {"status": "error", "service": "intelfusion", "database": f"unavailable: {e}"},
+            status_code=503,
+        )
+    return JSONResponse({"status": "ok", "service": "intelfusion", "database": "ok"})
 
 
 if __name__ == "__main__":

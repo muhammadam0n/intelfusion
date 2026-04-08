@@ -6,7 +6,7 @@ from typing import Any, Optional
 
 import aiosqlite
 
-from config import DB_PATH
+from db_conn import open_db
 from users_db import ensure_users_table, migrate_investigations_user_id
 
 
@@ -23,11 +23,21 @@ CREATE TABLE IF NOT EXISTS investigations (
 
 
 async def init_db() -> None:
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
+        await db.execute("PRAGMA journal_mode=WAL")
         await db.execute(SCHEMA)
         await ensure_users_table(db)
         await migrate_investigations_user_id(db)
         await db.commit()
+
+
+async def check_database() -> None:
+    """Raises if the SQLite file cannot be read/written."""
+    async with open_db() as db:
+        cur = await db.execute("SELECT 1")
+        row = await cur.fetchone()
+        if row is None:
+            raise RuntimeError("SQLite returned no row for health check")
 
 
 async def save_investigation(
@@ -39,7 +49,7 @@ async def save_investigation(
     user_id: Optional[int] = None,
 ) -> None:
     now = datetime.now(timezone.utc).isoformat()
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         await db.execute(
             """
             INSERT INTO investigations (id, created_at, input_json, modules_json, aggregated_json, status, user_id)
@@ -64,7 +74,7 @@ async def save_investigation(
 
 
 async def get_investigation(inv_id: str, user_id: Optional[int] = None) -> Optional[dict[str, Any]]:
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
             "SELECT id, created_at, input_json, modules_json, aggregated_json, status, user_id FROM investigations WHERE id = ?",
@@ -88,7 +98,7 @@ async def get_investigation(inv_id: str, user_id: Optional[int] = None) -> Optio
 
 
 async def list_investigations(limit: int = 50, user_id: Optional[int] = None) -> list[dict[str, Any]]:
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         db.row_factory = aiosqlite.Row
         if user_id is not None:
             cur = await db.execute(

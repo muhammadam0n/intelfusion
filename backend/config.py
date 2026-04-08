@@ -4,9 +4,17 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+
+# Writable data directory (default: backend/data). Set on hosts with read-only app dirs (Docker, some PaaS).
+_data_override = os.getenv("INTELFUSION_DATA_DIR", "").strip()
+DATA_DIR = Path(_data_override).resolve() if _data_override else (BASE_DIR / "data")
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "intelfusion.db"
+
+# SQLite: reduce "database is locked" / connection refused–style failures under load (seconds)
+SQLITE_CONNECT_KWARGS = {
+    "timeout": float(os.getenv("INTELFUSION_SQLITE_TIMEOUT", "30")),
+}
 
 # Optional API keys — modules fall back to mocks or public endpoints when unset
 HIBP_API_KEY = os.getenv("HIBP_API_KEY", "")

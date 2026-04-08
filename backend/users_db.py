@@ -7,7 +7,7 @@ from typing import Any, Optional
 
 import aiosqlite
 
-from config import DB_PATH
+from db_conn import open_db
 
 USERS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -35,7 +35,7 @@ async def migrate_investigations_user_id(conn: aiosqlite.Connection) -> None:
 async def create_user(name: str, email: str, password_hash: str) -> int:
     now = datetime.now(timezone.utc).isoformat()
     email_norm = email.strip().lower()
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         await ensure_users_table(db)
         try:
             cur = await db.execute(
@@ -50,7 +50,7 @@ async def create_user(name: str, email: str, password_hash: str) -> int:
 
 async def get_user_by_email(email: str) -> Optional[dict[str, Any]]:
     email_norm = email.strip().lower()
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         await ensure_users_table(db)
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
@@ -64,7 +64,7 @@ async def get_user_by_email(email: str) -> Optional[dict[str, Any]]:
 
 
 async def get_user_by_id(user_id: int) -> Optional[dict[str, Any]]:
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         await ensure_users_table(db)
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
@@ -78,7 +78,7 @@ async def get_user_by_id(user_id: int) -> Optional[dict[str, Any]]:
 
 
 async def update_user_profile(user_id: int, name: Optional[str] = None, email: Optional[str] = None) -> None:
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         await ensure_users_table(db)
         if name is not None:
             await db.execute("UPDATE users SET name = ? WHERE id = ?", (name.strip(), user_id))
@@ -92,7 +92,7 @@ async def update_user_profile(user_id: int, name: Optional[str] = None, email: O
 
 
 async def update_user_password(user_id: int, password_hash: str) -> None:
-    async with aiosqlite.connect(DB_PATH) as db:
+    async with open_db() as db:
         await ensure_users_table(db)
         await db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user_id))
         await db.commit()
