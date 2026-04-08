@@ -22,10 +22,17 @@ const backend = raw.replace(/\/$/, "");
 
 let lines = [];
 if (backend) {
-  lines.push(`/api/* ${backend}/api/:splat 200`);
+  // 200! = rewrite/proxy even if a static path would match
+  lines.push(`/api/* ${backend}/api/:splat 200!`);
 }
 lines.push("/* /index.html 200");
 
 const out = path.join(dist, "_redirects");
 fs.writeFileSync(out, lines.join("\n") + "\n", "utf8");
 console.log(`Wrote ${out}` + (backend ? ` (API proxy → ${backend})` : " (SPA only — set BACKEND_URL to proxy /api to your backend)"));
+
+if (process.env.NETLIFY === "true" && !backend) {
+  console.warn(
+    "\n⚠️  Netlify build: BACKEND_URL / VITE_API_URL missing — login/register will NOT work until you set one and redeploy.\n"
+  );
+}

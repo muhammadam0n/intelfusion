@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react
 import { motion } from "framer-motion";
 import { Loader2, Mail, Lock } from "lucide-react";
 import api from "../api";
+import { apiErrorMessage } from "../apiErrorMessage";
 import { useAuth } from "../context/AuthContext";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
@@ -36,7 +37,7 @@ export default function Login() {
       await login(data.access_token);
       navigate(nextPath.startsWith("/") ? nextPath : "/dashboard", { replace: true });
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || "Login failed");
+      setError(apiErrorMessage(err, "Login failed"));
     } finally {
       setSubmitting(false);
     }

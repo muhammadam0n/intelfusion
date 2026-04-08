@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Loader2, Mail, Lock, User } from "lucide-react";
 import api from "../api";
+import { apiErrorMessage } from "../apiErrorMessage";
 import { useAuth } from "../context/AuthContext";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
@@ -42,10 +43,7 @@ export default function Register() {
       });
       navigate("/login", { replace: true, state: { registered: true } });
     } catch (err) {
-      const d = err.response?.data?.detail;
-      setError(
-        typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(" ") : err.message || "Registration failed"
-      );
+      setError(apiErrorMessage(err, "Registration failed"));
     } finally {
       setSubmitting(false);
     }

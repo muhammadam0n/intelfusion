@@ -1,0 +1,16 @@
+# Deploy backend on Render: https://render.com → New → Blueprint → connect this repo
+# After deploy, copy the service URL (https://xxx.onrender.com) into Netlify as BACKEND_URL or VITE_API_URL.
+
+services:
+  - type: web
+    name: intelfusion-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
